@@ -1,0 +1,78 @@
+from IPython.display import HTML
+
+html_content = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Table Cleaning System</title>
+<style>
+body{font-family:sans-serif;margin:20px}
+h1,h2{text-align:center}
+table{width:80%;margin:auto;border-collapse:collapse}
+th,td{border:1px solid #333;padding:8px;text-align:center}
+input,select,button{margin:5px;padding:5px}
+.clean{background:#d4edda;color:#155724}
+.unclean{background:#f8d7da;color:#721c24}
+</style>
+</head>
+<body>
+<h1>Boarding School Table Cleaning</h1>
+
+<h2>Weekly Schedule</h2>
+<table id="schedule-table">
+<thead><tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th></tr></thead>
+<tbody></tbody>
+</table>
+
+<h2>Upload Your Cleaned Table</h2>
+<form id="upload-form">
+<input type="email" name="email" placeholder="Your Email" required>
+<select name="day" required>
+<option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+<option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+</select>
+<select name="meal" required>
+<option>Breakfast</option><option>Lunch</option><option>Dinner</option>
+</select>
+<input type="file" name="photo" accept="image/*" required>
+<button type="submit">Upload</button>
+</form>
+
+<div id="result" style="text-align:center;margin-top:20px"></div>
+
+<script>
+const API="http://localhost:5000";
+
+async function loadSchedule(){
+  const res=await fetch(`${API}/schedule`);
+  const data=await res.json();
+  const tbody=document.querySelector("#schedule-table tbody");
+  tbody.innerHTML="";
+  for(let day in data){
+    const row=document.createElement("tr");
+    row.innerHTML=`<td>${day}</td>
+    <td>${data[day].Breakfast}</td>
+    <td>${data[day].Lunch}</td>
+    <td>${data[day].Dinner}</td>`;
+    tbody.appendChild(row);
+  }
+}
+loadSchedule();
+
+document.getElementById("upload-form").addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  const formData=new FormData(e.target);
+  const res=await fetch(`${API}/upload`,{method:"POST",body:formData});
+  const data=await res.json();
+  if(data.error){alert(data.error);return;}
+  const div=document.getElementById("result");
+  div.innerHTML=`Upload Complete!<br>Score: ${data.score}%<br>Status: ${data.status}`;
+  div.className=data.status.toLowerCase();
+});
+</script>
+</body>
+</html>
+"""
+
+display(HTML(html_content))
